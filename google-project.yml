@@ -1,0 +1,55 @@
+---
+version: 1
+name: csb-google-project
+id: eaf3c751-6132-4872-ac68-bcce09fba629
+description: Draft governed GCP project vending; disabled by default, automatic destroy prohibited.
+display_name: Governed GCP Project (Draft)
+image_url: file://service-images/csb.png
+documentation_url: https://cloud.google.com/resource-manager/docs/creating-managing-projects
+support_url: https://cloud.google.com/support
+provider_display_name: Google
+tags: [gcp, project, draft]
+plan_updateable: false
+plans:
+- name: governed-sandbox
+  id: 47e80462-3822-446d-8ca1-127a944be675
+  display_name: Governed Sandbox (Draft)
+  description: Approved billed project retained until separate teardown review; no automatic TTL deletion.
+provision:
+  plan_inputs: []
+  user_inputs:
+  - field_name: project_id
+    type: string
+    details: Globally unique immutable GCP project ID; choose before provisioning.
+    prohibit_update: true
+  computed_inputs:
+  - {name: parent, type: string, default: '${config("tenancy.parent")}', overwrite: true}
+  - {name: billing_account, type: string, default: '${config("tenancy.billing_account")}', overwrite: true}
+  - {name: owner, type: string, default: '${config("tenancy.owner")}', overwrite: true}
+  - {name: approval_reference, type: string, default: '${config("tenancy.approval_reference")}', overwrite: true}
+  - {name: live_enabled, type: string, default: '${config("tenancy.live_enabled")}', overwrite: true}
+  - {name: credentials, type: string, default: '${config("gcp.credentials")}', overwrite: true}
+  - {name: project, type: string, default: '${config("gcp.project")}', overwrite: true}
+  - {name: labels, type: object, default: '${json.marshal(request.default_labels)}', overwrite: true}
+  template_refs:
+    main: terraform/project/provision/main.tf
+    variables: terraform/project/provision/variables.tf
+    provider: terraform/project/provision/provider.tf
+    versions: terraform/project/provision/versions.tf
+    outputs: terraform/project/provision/outputs.tf
+  outputs:
+  - {field_name: project_id, type: string, details: Created project ID.}
+  - {field_name: project_number, type: string, details: Project number.}
+  - {field_name: parent, type: string, details: Approved parent or local none sentinel.}
+  - {field_name: owner, type: string, details: Owner metadata.}
+  - {field_name: approval_reference, type: string, details: Operator approval reference.}
+  - {field_name: lifecycle_policy, type: string, details: Operator retention policy.}
+bind:
+  plan_inputs: []
+  user_inputs: []
+  computed_inputs: []
+  template: |
+    terraform {
+      required_version = ">= 1.11.8"
+    }
+  outputs: []

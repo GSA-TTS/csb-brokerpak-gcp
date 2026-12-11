@@ -37,7 +37,13 @@ terraform_binaries:
 env_config_mapping:
   GOOGLE_CREDENTIALS: gcp.credentials
   GOOGLE_PROJECT: gcp.project
+  TENANCY_LIVE_ENABLED: tenancy.live_enabled
+  TENANCY_OWNER_REFERENCE: tenancy.owner
+  TENANCY_APPROVAL_REFERENCE: tenancy.approval_reference
+  GCP_TENANCY_PARENT: tenancy.parent
+  GCP_TENANCY_BILLING_ACCOUNT: tenancy.billing_account
 service_definitions:
 - google-storage.yml
 - google-mysql.yml
 - google-postgresql.yml
+- google-project.yml
